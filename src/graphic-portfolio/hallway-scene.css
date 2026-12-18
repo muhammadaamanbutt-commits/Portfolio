@@ -1,8 +1,8 @@
 .hallway-preview {
   position: relative;
   z-index: 1;
-  height: 280vh;
-  height: 280svh;
+  height: 380vh;
+  height: 380svh;
   background: #cfc7be;
   color: #12060a;
 }
@@ -215,7 +215,7 @@
   outline-offset: 4px;
 }
 @media (max-width: 42rem) {
-  .hallway-preview { height: 240vh; height: 240svh; }
+  .hallway-preview { height: 340vh; height: 340svh; }
   .hallway-preview__heading {
     align-items: flex-start;
     flex-direction: column;
@@ -317,7 +317,7 @@
 
 /* Short laptops (1366x768, 1280x720): shorter scroll track, tighter controls, clear back-to-start. */
 @media (min-width: 54rem) and (max-height: 48rem) {
-  .hallway-preview { height: 250vh; height: 250svh; }
+  .hallway-preview { height: 350vh; height: 350svh; }
   .hallway-preview__controls {
     inset-block-end: max(.75rem, env(safe-area-inset-bottom, 0px));
     gap: .45rem;
@@ -408,10 +408,10 @@
 
 /* Touch devices: longer scroll track so the hallway takes a comfortable number of swipes (plan Phase 3).
    The Suspense/approach shell uses the same class, so there is no layout shift when the scene mounts. */
-.hallway-preview--touch { height: 320vh; height: 320svh; }
+.hallway-preview--touch { height: 420vh; height: 420svh; }
 @media (orientation: landscape) and (max-height: 35.999rem) {
   .hallway-preview,
-  .hallway-preview--touch { height: max(300vh, 1500px); height: max(300svh, 1500px); }
+  .hallway-preview--touch { height: max(400vh, 1700px); height: max(400svh, 1700px); }
 }
 
 /* PHASE 4: touch and landscape HUD (plan Phase 4). Scoped to touch or short landscape screens; desktop is unchanged. */

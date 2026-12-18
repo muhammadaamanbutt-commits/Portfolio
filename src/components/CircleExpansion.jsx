@@ -8,7 +8,7 @@ gsap.registerPlugin(ScrollTrigger);
 const VOID = '#12060a'; // Site B background
 const PARCHMENT = '#f3e2b8';
 const CRIMSON = '#e8352f'; // fallback for the accent line of Site B's headline
-const PIN_VIEWPORTS = 2.75; // pin length in viewport heights (the last 1.0 is Site B sliding up)
+const PIN_VIEWPORTS = 2.0; // pin length in viewport heights (reduced to 2 scrolls across all screens)
 const START_SCALE = 1.25; // size of the name while it is centred on the circle
 
 // Timeline units are viewport heights of scroll:

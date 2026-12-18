@@ -1086,7 +1086,7 @@ const HallwayScene = memo(function HallwayScene({ profile, onProjectSelect, onSc
         const currentProgress = scrollPath.progress
         if (currentProgress === lastScrollProgress && !focusedPoster) return
         lastScrollProgress = currentProgress
-        const reachedEnd = currentProgress >= 0.985
+        const reachedEnd = currentProgress >= 0.95  // Show button when posters are gone from screen
         setAtEnd(previous => previous === reachedEnd ? previous : reachedEnd)
 
         if (progressFillEl) {
@@ -1109,7 +1109,8 @@ const HallwayScene = memo(function HallwayScene({ profile, onProjectSelect, onSc
       },
     })
     scrollTween.to(scrollPath, { progress: 0, duration: 0.14, ease: 'none' })
-      .to(scrollPath, { progress: 1, duration: 1, ease: 'none' })
+      .to(scrollPath, { progress: 1, duration: 0.81, ease: 'none' })
+      .to(scrollPath, { progress: 1, duration: 0.05, ease: 'none' })  // Hold at end for 2 scrolls after button
 
     let animationFrame = 0
     let framePending = false
