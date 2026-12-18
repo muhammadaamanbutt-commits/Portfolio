@@ -13,23 +13,38 @@
   width: 100%;
 }
 
-/* The graphic hero was a fixed viewport layer; here it flows in after the last project.
-   Same in-flow treatment the graphic CSS already uses on short screens. */
+/* Navbar sticks on every screen size (the graphic CSS only did this on large screens).
+   Never put overflow on ancestors of the header or hero: it would break sticky. */
+.graphic-root .site-header {
+  position: sticky;
+  inset-block-start: 0;
+}
+
 .graphic-root .graphic-main {
   padding-block-start: 0;
   outline: none;
 }
 
+/* The hero scrolls in after the navbar, then sticks directly under it on every screen size,
+   while the opaque gallery (z-index 2) scrolls up over it. */
 .graphic-root .graphic-main .hero {
-  position: relative;
-  inset: auto;
-  block-size: auto;
-  min-block-size: calc(var(--hero-height) - var(--header-height));
-  overflow: hidden;
+  position: sticky;
+  inset: var(--header-height) 0 auto 0;
+  block-size: calc(var(--hero-height) - var(--header-height));
+  min-block-size: 0;
+  z-index: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.graphic-root .graphic-main .hero::-webkit-scrollbar {
+  display: none;
 }
 
 .graphic-root .graphic-main .hero-content {
-  min-block-size: calc(var(--hero-height) - var(--header-height));
+  min-block-size: 100%;
 }
 
 .graphic-root .graphic-main .hero-bg .portrait-stage {

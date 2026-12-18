@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useRef, useEffect } from 'react'
 import GraphicHeader from '../graphic-portfolio/components/GraphicHeader'
 import Hero from '../graphic-portfolio/components/Hero'
 import ProjectGallery from '../graphic-portfolio/components/ProjectGallery'
@@ -45,12 +45,6 @@ function ScrollProgress({ rootRef }) {
 
 function GraphicPortfolioSection() {
   const rootRef = useRef(null)
-
-  // GraphicHeader's skip link targets #main, which is the original portfolio's content column.
-  useEffect(() => {
-    const skip = rootRef.current?.querySelector('.skip-link')
-    if (skip) skip.setAttribute('href', '#graphic-main')
-  }, [])
 
   return (
     <div id="graphicdesign" className="graphic-root js" ref={rootRef}>
