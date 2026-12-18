@@ -46,6 +46,44 @@ function ScrollProgress({ rootRef }) {
 function GraphicPortfolioSection() {
   const rootRef = useRef(null)
 
+  // Decide where the hero sticks. If it fits under the navbar it sticks right below it; if it is
+  // taller than the screen it sticks higher up (negative offset), so the whole hero scrolls into
+  // view first and only then does the gallery overlap it.
+  useEffect(() => {
+    const root = rootRef.current
+    if (!root) return undefined
+    const header = root.querySelector('.site-header')
+    const hero = root.querySelector('.hero')
+    if (!header || !hero) return undefined
+
+    // Small-viewport height probe: stays steady while mobile browser toolbars show and hide.
+    const probe = document.createElement('div')
+    probe.setAttribute('aria-hidden', 'true')
+    probe.style.cssText = 'position:fixed;top:0;left:0;width:0;height:100svh;visibility:hidden;pointer-events:none'
+    document.body.appendChild(probe)
+
+    const sync = () => {
+      const viewport = probe.getBoundingClientRect().height || window.innerHeight
+      const headerHeight = header.getBoundingClientRect().height
+      const heroHeight = hero.offsetHeight
+      root.style.setProperty('--hero-top', `${Math.round(Math.min(headerHeight, viewport - heroHeight))}px`)
+    }
+    sync()
+
+    window.addEventListener('resize', sync)
+    let observer
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(sync)
+      observer.observe(header)
+      observer.observe(hero)
+    }
+    return () => {
+      window.removeEventListener('resize', sync)
+      if (observer) observer.disconnect()
+      probe.remove()
+    }
+  }, [])
+
   return (
     <div id="graphicdesign" className="graphic-root js" ref={rootRef}>
       <ScrollProgress rootRef={rootRef} />
