@@ -1,0 +1,191 @@
+/* Portal between the MERN portfolio and the graphic portfolio.
+   Every selector is prefixed so Bootstrap and the two portfolios are not affected. */
+.portal-section {
+  --portal-void: #12060a;
+  --portal-parchment: #f3e2b8;
+  --portal-line: color-mix(in srgb, var(--text-heading, #e2e8f0) 25%, transparent);
+  --portal-gap: 3.5rem;
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--bg-body, #0f172a);
+  color: var(--text-heading, #e2e8f0);
+}
+
+.portal-section h2,
+.portal-section p {
+  margin: 0;
+}
+
+/* 2x2 grid */
+.portal-grid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+
+.portal-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: clamp(0.75rem, 3vw, 3rem);
+  text-align: center;
+  transition: color 0.25s ease;
+}
+
+.portal-title {
+  display: flex;
+  flex-direction: column;
+  font-family: 'Inter', sans-serif;
+  font-size: clamp(1.05rem, 3.6vw, 3.25rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: inherit;
+}
+
+.portal-sub {
+  font-size: clamp(0.55rem, 1.2vw, 0.8rem);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+/* Crosshair: 1px lines with a gap in the middle where the dot sits */
+.portal-crosshair-h,
+.portal-crosshair-v {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.portal-crosshair-h {
+  left: 0;
+  right: 0;
+  top: calc(50% - 0.5px);
+  height: 1px;
+  background: linear-gradient(90deg, var(--portal-line) calc(50% - var(--portal-gap)), transparent calc(50% - var(--portal-gap)) calc(50% + var(--portal-gap)), var(--portal-line) calc(50% + var(--portal-gap)));
+}
+
+.portal-crosshair-v {
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 0.5px);
+  width: 1px;
+  background: linear-gradient(180deg, var(--portal-line) calc(50% - var(--portal-gap)), transparent calc(50% - var(--portal-gap)) calc(50% + var(--portal-gap)), var(--portal-line) calc(50% + var(--portal-gap)));
+}
+
+/* Centre dot: scaled by GSAP until it covers the viewport. Margins centre it so the
+   transform stays free for GSAP. */
+.portal-dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: var(--accent-teal, #5eead4);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* 'Design Portfolio' label that sits on the circle */
+.circle-text {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  color: var(--portal-parchment);
+}
+
+.circle-text-title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: clamp(2rem, 14vh, 8rem);
+  opacity: 0;
+  text-align: center;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(0.7rem, 1.6vw, 1rem);
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+}
+
+/* The name. It is rendered on <body> and fixed to the screen so it can sit above Site B while
+   Site B slides up. Font size, line height and spacing are copied from Site B's real headline
+   by CircleExpansion.jsx, so it lands exactly on it. */
+.circle-text-name {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  margin: 0;
+  width: max-content;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform-origin: 0 0;
+  will-change: transform;
+  font-family: 'Anton', Impact, sans-serif;
+  font-weight: 400;
+  text-transform: uppercase;
+  text-align: left;
+  white-space: nowrap;
+  color: #f3e2b8;
+}
+
+.circle-text-name span {
+  display: block;
+}
+
+/* Once the name has landed on the real headline, the real one takes over. */
+.circle-text-name[data-done='true'] {
+  visibility: hidden !important;
+}
+
+/* Site B is pulled up over the pinned portal so it slides in like a curtain. Only applied while
+   the pin exists (not for reduced motion). */
+.portal-curtain .graphic-root {
+  margin-block-start: -100vh;
+  margin-block-start: -100svh;
+}
+
+/* Real headline stays hidden until the overlay name has landed on it. */
+.portal-hold-name .graphic-root .hero-headline {
+  visibility: hidden;
+}
+
+/* Hover colour change: desktop pointers only, so touch screens never get a stuck hover */
+@media (hover: hover) and (min-width: 768px) {
+  .portal-block:hover {
+    color: var(--accent-teal, #5eead4);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .portal-section {
+    --portal-gap: 2rem;
+  }
+
+  .portal-sub {
+    letter-spacing: 0.12em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portal-block {
+    transition: none;
+  }
+}

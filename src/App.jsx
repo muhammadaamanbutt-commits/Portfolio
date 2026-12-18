@@ -1,12 +1,14 @@
 import { useState, useEffect } from 'react';
 import Sidebar from './components/Sidebar';
 import MainContent from './components/MainContent';
+import PortalSection from './components/PortalSection';
 import GraphicPortfolioSection from './components/GraphicPortfolioSection';
 import BackgroundEffects from './components/BackgroundEffects';
 import MouseSpotlight from './components/MouseSpotlight';
 import './css/style.css';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'aos/dist/aos.css';
+import './css/portal-transition.css';
 import AOS from 'aos';
 
 
@@ -74,6 +76,7 @@ const App = () => {
           <BackgroundEffects />
         </main>
       </div>
+      <PortalSection />
       <GraphicPortfolioSection />
     </>
   );

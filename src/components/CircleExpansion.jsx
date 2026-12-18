@@ -1,0 +1,154 @@
+import { useLayoutEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
+
+const VOID = '#12060a'; // Site B background
+const PARCHMENT = '#f3e2b8';
+const CRIMSON = '#e8352f'; // fallback for the accent line of Site B's headline
+const PIN_VIEWPORTS = 2.75; // pin length in viewport heights (the last 1.0 is Site B sliding up)
+const START_SCALE = 1.25; // size of the name while it is centred on the circle
+
+// Timeline units are viewport heights of scroll:
+//   0 - 1.0    dot grows into a full-screen circle
+//   0.5        name fades in (centred)
+//   1.0        'Design Portfolio' label fades in
+//   1.75 - 2.75 Site B slides up over the circle while the SAME name moves, scales and
+//              recolours into Site B's real headline. At the end the real headline is
+//              revealed and the overlay is hidden, so there is only ever one name.
+function CircleExpansion() {
+  const dotRef = useRef(null);
+  const nameRef = useRef(null);
+  const titleRef = useRef(null);
+
+  useLayoutEffect(() => {
+    const dot = dotRef.current;
+    const name = nameRef.current;
+    const title = titleRef.current;
+    // The parent's ref is not attached yet when a child's layout effect runs, so find the
+    // section through the DOM instead of through a ref.
+    const section = dot ? dot.closest('.portal-section') : null;
+    if (!section || !dot || !name || !title) return undefined;
+    const html = document.documentElement;
+    const lines = name.querySelectorAll('span');
+
+    const headline = () => document.querySelector('.graphic-root .hero-headline');
+
+    // Make the overlay typeset exactly like Site B's headline.
+    const sync = () => {
+      const h = headline();
+      if (!h) return;
+      const cs = getComputedStyle(h);
+      name.style.fontSize = cs.fontSize;
+      name.style.lineHeight = cs.lineHeight;
+      name.style.letterSpacing = cs.letterSpacing;
+    };
+
+    // Where the real headline will sit once Site B has slid fully into place.
+    const target = () => {
+      sync();
+      const h = headline();
+      if (!h) return { x: 0, y: 0 };
+      const hero = h.closest('.hero');
+      const header = document.querySelector('.graphic-root .site-header');
+      const hr = h.getBoundingClientRect();
+      const heroTop = hero ? hero.getBoundingClientRect().top : hr.top;
+      return { x: hr.left, y: (header ? header.offsetHeight : 0) + (hr.top - heroTop) };
+    };
+
+    const start = () => {
+      sync();
+      return {
+        x: (window.innerWidth - name.offsetWidth * START_SCALE) / 2,
+        y: (window.innerHeight - name.offsetHeight * START_SCALE) / 2,
+      };
+    };
+
+    const accent = () => {
+      const a = document.querySelector('.graphic-root .hero-headline .accent');
+      return a ? getComputedStyle(a).color : CRIMSON;
+    };
+
+    // Largest scale a dot of this size needs to reach the farthest corner.
+    const maxScale = () => (Math.hypot(window.innerWidth, window.innerHeight) / dot.offsetWidth) * 1.05;
+
+    const mm = gsap.matchMedia();
+    mm.add(
+      { reduce: '(prefers-reduced-motion: reduce)', motion: '(prefers-reduced-motion: no-preference)' },
+      (context) => {
+        if (context.conditions.reduce) {
+          // Static final state: full dark circle and label; Site B shows its own headline.
+          const applyFinal = () => {
+            gsap.set(dot, { scale: maxScale(), backgroundColor: VOID });
+            gsap.set(title, { opacity: 1 });
+          };
+          applyFinal();
+          window.addEventListener('resize', applyFinal);
+          return () => window.removeEventListener('resize', applyFinal);
+        }
+
+        // Site B is pulled up over the pinned portal (curtain), and its real headline is
+        // held back until the overlay name has landed on it.
+        html.classList.add('portal-curtain', 'portal-hold-name');
+
+        const tl = gsap.timeline({
+          defaults: { ease: 'none' },
+          onUpdate: () => {
+            const done = tl.progress() >= 0.9999;
+            name.dataset.done = done ? 'true' : 'false';
+            html.classList.toggle('portal-hold-name', !done);
+          },
+          scrollTrigger: {
+            trigger: section,
+            start: 'top top',
+            end: () => '+=' + window.innerHeight * PIN_VIEWPORTS,
+            pin: true,
+            scrub: 0.6,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+          },
+        });
+
+        tl.to(dot, { scale: maxScale, duration: 1 }, 0)
+          .to(dot, { backgroundColor: VOID, duration: 0.15 }, 0)
+          .fromTo(name, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.15 }, 0.5)
+          .to(title, { opacity: 1, duration: 0.25 }, 1)
+          .to(title, { opacity: 0, duration: 0.35 }, 1.75)
+          .fromTo(
+            name,
+            { x: () => start().x, y: () => start().y, scale: START_SCALE, transformOrigin: '0 0' },
+            { x: () => target().x, y: () => target().y, scale: 1, duration: 1, ease: 'power2.inOut' },
+            1.75
+          )
+          .fromTo(lines[1], { color: PARCHMENT }, { color: accent, duration: 1, ease: 'power2.inOut' }, 1.75);
+
+        return () => html.classList.remove('portal-curtain', 'portal-hold-name');
+      }
+    );
+
+    // Anton changes the headline's size once it loads, so re-measure then.
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ScrollTrigger.refresh());
+
+    return () => mm.revert();
+  }, []);
+
+  return (
+    <>
+      <div className='portal-dot' ref={dotRef} aria-hidden='true' />
+      <div className='circle-text' aria-hidden='true'>
+        <p className='circle-text-title' ref={titleRef}>Design Portfolio</p>
+      </div>
+      {createPortal(
+        <p className='circle-text-name' ref={nameRef} aria-hidden='true'>
+          <span>Aaman</span>
+          <span>Butt</span>
+        </p>,
+        document.body
+      )}
+    </>
+  );
+}
+
+export default CircleExpansion;
