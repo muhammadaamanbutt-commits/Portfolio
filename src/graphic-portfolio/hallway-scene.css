@@ -1,0 +1,474 @@
+.hallway-preview {
+  position: relative;
+  z-index: 1;
+  height: 280vh;
+  height: 280svh;
+  background: #cfc7be;
+  color: #12060a;
+}
+.hallway-preview__stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  min-height: 24rem;
+  overflow: hidden;
+  isolation: isolate;
+  /* Isolate layout, style, and paint inside the sticky stage without breaking sticky positioning on .hallway-preview. */
+  contain: layout style paint;
+  background: #cfc7be;
+}
+.hallway-preview__heading {
+  position: absolute;
+  z-index: 3;
+  inset: max(1.5rem, env(safe-area-inset-top, 0px)) var(--gutter, 4vw) auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: .3rem 2rem;
+  contain: layout style;
+  pointer-events: none;
+}
+.hallway-preview__eyebrow {
+  color: #5c0e16;
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+}
+.hallway-preview__heading p {
+  max-width: min(35rem, 100%);
+  color: #5b4943;
+  font-size: clamp(.8rem, 1.4vw, 1rem);
+  text-align: right;
+}
+.hallway-progress {
+  position: absolute;
+  z-index: 4;
+  inset: clamp(4.75rem, 8.5vh, 5.5rem) var(--gutter, 4vw) auto;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 999px;
+  /* Solid color instead of identical-stop linear-gradient avoids unnecessary gradient shader work. */
+  background: rgba(92, 14, 22, .18);
+  box-shadow: 0 1px 0 rgba(243, 226, 184, .5);
+  contain: strict;
+  pointer-events: none;
+}
+.hallway-progress::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: repeating-linear-gradient(90deg, transparent 0 calc(33.333% - 1px), rgba(92, 14, 22, .5) calc(33.333% - 1px) 33.333%);
+}
+.hallway-progress__fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: #d93829;
+  box-shadow: 0 0 10px rgba(217, 56, 41, .3);
+  transform: scaleX(0);
+  transform-origin: left center;
+  will-change: transform;
+}
+.hallway-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: #cfc7be;
+  overflow: hidden;
+  contain: strict;
+}
+.hallway-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+}
+.hallway-scene__fallback {
+  position: absolute;
+  z-index: 1;
+  inset: 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  color: #5c0e16;
+  font-size: .85rem;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+}
+.hallway-scene[data-webgl="unavailable"] .hallway-scene__fallback {
+  opacity: 1;
+}
+.hallway-preview__controls {
+  position: absolute;
+  z-index: 3;
+  inset: auto var(--gutter, 4vw) max(1.25rem, env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .75rem;
+  contain: layout style;
+}
+.hallway-preview__caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .5rem;
+}
+.hallway-project-button,
+.hallway-reset-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  min-height: 2.75rem;
+  padding: .55rem .9rem;
+  border: 1px solid rgba(92, 14, 22, .28);
+  border-radius: 999px;
+  background: rgba(243, 226, 184, .92);
+  color: #351016;
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .035em;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  transition: background .2s ease, color .2s ease, border-color .2s ease, transform .2s ease;
+}
+.hallway-project-button span {
+  color: #c81e2c;
+  font-variant-numeric: tabular-nums;
+}
+.hallway-project-button[aria-pressed="true"],
+.hallway-project-button:hover,
+.hallway-reset-button:hover {
+  border-color: #5c0e16;
+  background: #5c0e16;
+  color: #f3e2b8;
+  /* Skip compositor backdrop blur when the background is 100% opaque. */
+  backdrop-filter: none;
+}
+.hallway-project-button[aria-pressed="true"] span {
+  color: #ffb18e;
+}
+/* The pill for the door you are standing at (set by hallwayEnhancements.js). */
+.hallway-project-button[data-near="true"] {
+  border-color: #d93829;
+  background: #fff7e3;
+  box-shadow: 0 0 0 2px #d93829, 0 8px 22px rgba(70, 50, 30, .22);
+  transform: translateY(-2px);
+}
+.hallway-project-button[data-near="true"]:hover {
+  border-color: #5c0e16;
+  background: #5c0e16;
+  box-shadow: 0 8px 22px rgba(70, 50, 30, .22);
+}
+.hallway-project-button:focus-visible,
+.hallway-reset-button:focus-visible {
+  outline: 2px solid #5c0e16;
+  outline-offset: 4px;
+  box-shadow: 0 0 0 2px rgba(243, 226, 184, .9);
+}
+.hallway-reset-button {
+  background: rgba(239, 230, 222, .94);
+}
+.hallway-preview__hint {
+  color: #5c0e16;
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .16em;
+}
+
+/* 2D exhibition contact link (the old 3D "contact pill" styles were dead and are removed). */
+.hallway-2d__contact {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  min-height: 2.75rem;
+  padding: .45rem .85rem;
+  border: 1px solid rgba(92, 14, 22, .38);
+  border-radius: 999px;
+  color: #5c0e16;
+  background: rgba(243, 226, 184, .72);
+  font-size: .75rem;
+  font-weight: 800;
+  letter-spacing: .09em;
+  text-decoration: none;
+  transition: color .2s ease, background .2s ease, border-color .2s ease, transform .2s ease;
+}
+.hallway-2d__contact:hover {
+  color: #f3e2b8;
+  background: #5c0e16;
+  border-color: #5c0e16;
+  transform: translateY(-2px);
+}
+.hallway-2d__contact:focus-visible {
+  outline: 2px solid #5c0e16;
+  outline-offset: 4px;
+}
+@media (max-width: 42rem) {
+  .hallway-preview { height: 240vh; height: 240svh; }
+  .hallway-preview__heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: .3rem;
+    inset-block-start: max(1rem, env(safe-area-inset-top, 0px));
+  }
+  .hallway-preview__heading p { max-width: 26rem; text-align: left; }
+  .hallway-progress { inset-block-start: 6.2rem; }
+  .hallway-preview__controls { gap: .5rem; }
+  .hallway-project-button { min-height: 2.75rem; padding: .5rem .7rem; font-size: .75rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hallway-project-button,
+  .hallway-reset-button,
+  .hallway-2d__contact,
+  .hallway-2d__projects button { transition: none; }
+}
+.hallway-preview.is-static-fallback {
+  height: auto;
+}
+.hallway-preview.is-static-fallback .hallway-preview__stage {
+  position: relative;
+  height: min(70svh, 38rem);
+  min-height: 22rem;
+}
+.hallway-preview.is-static-fallback .hallway-preview__controls {
+  display: none;
+}
+
+/* Lightweight 2D exhibition used on touch, narrow, and reduced-motion devices. */
+.hallway-2d {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 2rem;
+  padding: clamp(2.5rem, 6vw, 5rem) var(--gutter, 4vw);
+  color: #12060a;
+  background: #cfc7be;
+  border-block: 1px solid rgba(92, 14, 22, .16);
+  contain: layout style;
+}
+.hallway-2d__intro { max-width: 38rem; }
+.hallway-2d__eyebrow {
+  color: #5c0e16;
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .16em;
+}
+.hallway-2d__intro p {
+  margin-block-start: .75rem;
+  color: #5b4943;
+  font-size: clamp(1rem, 1.6vw, 1.2rem);
+  line-height: 1.55;
+}
+.hallway-2d__projects {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: .5rem;
+}
+.hallway-2d__projects button {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  min-height: 2.8rem;
+  padding: .6rem .85rem;
+  border: 1px solid rgba(92, 14, 22, .3);
+  border-radius: 999px;
+  background: #f3e2b8;
+  color: #351016;
+  font: inherit;
+  font-size: .75rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color .2s ease, background .2s ease, border-color .2s ease;
+}
+.hallway-2d__projects button span:first-child { color: #c81e2c; font-variant-numeric: tabular-nums; }
+.hallway-2d__projects button:hover,
+.hallway-2d__projects button:focus-visible {
+  border-color: #5c0e16;
+  background: #5c0e16;
+  color: #f3e2b8;
+}
+.hallway-2d__projects button:focus-visible { outline: 2px solid #ff6a3d; outline-offset: 3px; }
+.hallway-2d--loading { min-height: 14rem; align-items: center; }
+@media (max-width: 53.999rem) {
+  .hallway-2d { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+  .hallway-2d__projects { justify-content: flex-start; }
+}
+@media (max-width: 42rem) {
+  .hallway-2d { padding-block: clamp(1.75rem, 5vw, 2.5rem); }
+}
+
+/* Compact desktop / split-screen (864px-1152px): the heading may wrap, so push the progress bar down. */
+@media (min-width: 54rem) and (max-width: 72rem) {
+  .hallway-progress { inset-block-start: 6rem; }
+}
+
+/* Short laptops (1366x768, 1280x720): shorter scroll track, tighter controls, clear back-to-start. */
+@media (min-width: 54rem) and (max-height: 48rem) {
+  .hallway-preview { height: 250vh; height: 250svh; }
+  .hallway-preview__controls {
+    inset-block-end: max(.75rem, env(safe-area-inset-bottom, 0px));
+    gap: .45rem;
+  }
+  .hallway-preview__caption { gap: .4rem; }
+  .hallway-project-button,
+  .hallway-reset-button { min-height: 2.5rem; padding-block: .35rem; }
+}
+@media (max-height: 38rem) and (min-width: 54rem) {
+  .hallway-preview__controls { gap: .45rem; }
+  .hallway-project-button,
+  .hallway-reset-button { min-height: 2.3rem; padding-block: .35rem; }
+}
+@media (max-width: 23rem) {
+  .hallway-2d__projects { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .hallway-2d__projects button,
+  .hallway-2d__contact { justify-content: space-between; }
+}
+
+/* Touch cue under project posters (shown by ProjectCard.jsx on touch / coarse-pointer devices). */
+.poster-caption__hint {
+  display: block;
+  margin-block-start: .25rem;
+  color: var(--ember, #ff6a3d);
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+/* Appears only after the visitor reaches the end; this is the separate functional return control. */
+.hallway-back-to-start {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: clamp(5.8rem, 13vh, 8.5rem);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  min-height: 2.8rem;
+  padding: .65rem 1.15rem;
+  transform: translate(-50%, 0);
+  animation: hallway-button-rise .48s cubic-bezier(.2, .78, .25, 1) both;
+  border: 1px solid rgba(205, 191, 159, .8);
+  border-radius: 2px;
+  background: #49362b;
+  color: #f3e2b8;
+  box-shadow: 0 5px 16px rgba(35, 19, 14, .2);
+  font-size: .76rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+  cursor: pointer;
+  transition: background .2s ease, color .2s ease, border-color .2s ease;
+}
+.hallway-back-to-start:hover {
+  border-color: #5c0e16;
+  background: #5c0e16;
+  color: #f3e2b8;
+}
+.hallway-back-to-start:focus-visible {
+  outline: 2px solid #5c0e16;
+  outline-offset: 4px;
+  box-shadow: 0 0 0 2px rgba(243, 226, 184, .9);
+}
+/* Raised above the pill bar on short laptop screens so it never touches the controls. */
+@media (min-width: 54rem) and (max-height: 48rem) {
+  .hallway-back-to-start { bottom: clamp(5.6rem, 14vh, 7.2rem); }
+}
+@media (max-width: 42rem) {
+  .hallway-back-to-start {
+    bottom: 7.5rem;
+    min-height: 2.75rem;
+    padding: .55rem .9rem;
+    font-size: .75rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hallway-back-to-start { transition: none; }
+}
+@keyframes hallway-button-rise {
+  from { transform: translate(-50%, 24px); }
+  to { transform: translate(-50%, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hallway-back-to-start { animation: none; }
+}
+
+/* Touch devices: longer scroll track so the hallway takes a comfortable number of swipes (plan Phase 3).
+   The Suspense/approach shell uses the same class, so there is no layout shift when the scene mounts. */
+.hallway-preview--touch { height: 320vh; height: 320svh; }
+@media (orientation: landscape) and (max-height: 35.999rem) {
+  .hallway-preview,
+  .hallway-preview--touch { height: max(300vh, 1500px); height: max(300svh, 1500px); }
+}
+
+/* PHASE 4: touch and landscape HUD (plan Phase 4). Scoped to touch or short landscape screens; desktop is unchanged. */
+
+/* 1. Landscape phones: a 24rem min-height is taller than a 375px viewport, so let the stage match the viewport. */
+@media (max-height: 35.999rem) {
+  .hallway-preview__stage { min-height: 0; }
+}
+
+/* 2. Safe areas: keep HUD clear of notches and the home indicator. */
+.hallway-preview--touch .hallway-preview__heading,
+.hallway-preview--touch .hallway-progress,
+.hallway-preview--touch .hallway-preview__controls {
+  inset-inline: max(var(--gutter, 4vw), env(safe-area-inset-left, 0px)) max(var(--gutter, 4vw), env(safe-area-inset-right, 0px));
+}
+.hallway-preview--touch .hallway-back-to-start {
+  margin-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* 3. Compact landscape HUD: hide the heading copy and hint, single pill row, tighter progress offset. */
+@media (max-height: 35.999rem) {
+  .hallway-preview__heading p { display: none; }
+  .hallway-preview__hint { display: none; }
+  .hallway-progress { inset-block-start: 2.75rem; }
+  .hallway-preview__controls {
+    inset-block-end: max(.5rem, env(safe-area-inset-bottom, 0px));
+    gap: .4rem;
+  }
+  .hallway-preview__caption { gap: .4rem; }
+  .hallway-project-button,
+  .hallway-reset-button { min-height: 2.75rem; padding-block: .4rem; }
+  .hallway-back-to-start { bottom: 4.5rem; }
+}
+@media (orientation: landscape) and (max-height: 35.999rem) {
+  .hallway-preview__caption { flex-wrap: nowrap; }
+}
+
+/* 5. Hover hygiene: after a tap, touch browsers keep :hover stuck, so restore the resting look when hover is unavailable. */
+@media (hover: none) {
+  .hallway-project-button:hover:not([aria-pressed="true"]):not([data-near="true"]) {
+    border-color: rgba(92, 14, 22, .28);
+    background: rgba(243, 226, 184, .92);
+    color: #351016;
+  }
+  .hallway-project-button[data-near="true"]:hover {
+    border-color: #d93829;
+    background: #fff7e3;
+    box-shadow: 0 0 0 2px #d93829, 0 8px 22px rgba(70, 50, 30, .22);
+  }
+  .hallway-reset-button:hover {
+    border-color: rgba(92, 14, 22, .28);
+    background: rgba(239, 230, 222, .94);
+    color: #351016;
+  }
+  .hallway-back-to-start:hover {
+    border-color: rgba(205, 191, 159, .8);
+    background: #49362b;
+    color: #f3e2b8;
+  }
+}

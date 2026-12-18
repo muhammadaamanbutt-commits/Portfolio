@@ -47,6 +47,9 @@ const Sidebar = ({ activeSection, theme, onToggleTheme }) => {
                         <li>
                             <a href="#projectsection" className={activeSection === 'projectsection' ? 'active' : ''} aria-current={activeSection === 'projectsection' ? 'section' : undefined}>Projects</a>
                         </li>
+                        <li>
+                            <a href="#graphicdesign" className={activeSection === 'graphicdesign' ? 'active' : ''} aria-current={activeSection === 'graphicdesign' ? 'section' : undefined}>Graphic Design</a>
+                        </li>
                     </ul>
                 </nav>
             </div>

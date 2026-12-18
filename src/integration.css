@@ -1,0 +1,69 @@
+/* Integration layer: lets the graphic portfolio continue after the original portfolio.
+   Neither portfolio's own CSS is edited; this file only adjusts how they meet. */
+
+/* body is display:flex in the original CSS, so #root must be allowed to span the page. */
+#root {
+  width: 100%;
+}
+
+/* Opaque layer above the original's fixed background circles and mouse spotlight. */
+.graphic-root {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+}
+
+/* The graphic hero was a fixed viewport layer; here it flows in after the last project.
+   Same in-flow treatment the graphic CSS already uses on short screens. */
+.graphic-root .graphic-main {
+  padding-block-start: 0;
+  outline: none;
+}
+
+.graphic-root .graphic-main .hero {
+  position: relative;
+  inset: auto;
+  block-size: auto;
+  min-block-size: calc(var(--hero-height) - var(--header-height));
+  overflow: hidden;
+}
+
+.graphic-root .graphic-main .hero-content {
+  min-block-size: calc(var(--hero-height) - var(--header-height));
+}
+
+.graphic-root .graphic-main .hero-bg .portrait-stage {
+  inset-block-start: 0;
+}
+
+@media (min-width: 54rem) and (min-height: 36rem) {
+  .graphic-root .graphic-main .hero-content {
+    padding-block-start: clamp(1rem, 3vh, 2.5rem);
+  }
+}
+
+/* Scroll progress bar only shows while the graphic section is on screen. */
+.graphic-root .scroll-progress {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.graphic-root .scroll-progress.is-active {
+  opacity: 1;
+}
+
+/* Bootstrap is loaded globally for the original site; undo its leakage inside the graphic wrapper. */
+.graphic-root .badge {
+  padding: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  color: inherit;
+  background: none;
+  border-radius: 0;
+  white-space: normal;
+}
+
+.graphic-root :where(h1, h2, h3) {
+  line-height: inherit;
+}

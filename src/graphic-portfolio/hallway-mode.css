@@ -1,0 +1,41 @@
+/* 'View as list' / 'View in 3D' toggle. Rendered only on touch devices or after a visitor opts out of 3D. */
+.hallway-mode-bar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  padding: .75rem max(var(--gutter, 4vw), env(safe-area-inset-left, 0px)) .75rem max(var(--gutter, 4vw), env(safe-area-inset-right, 0px));
+  background: #cfc7be;
+}
+.hallway-mode-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  min-height: 2.75rem;
+  padding: .5rem 1rem;
+  border: 1px solid rgba(92, 14, 22, .38);
+  border-radius: 999px;
+  background: rgba(243, 226, 184, .92);
+  color: #5c0e16;
+  font: inherit;
+  font-size: .75rem;
+  font-weight: 800;
+  letter-spacing: .09em;
+  cursor: pointer;
+  transition: color .2s ease, background .2s ease, border-color .2s ease;
+}
+@media (hover: hover) {
+  .hallway-mode-toggle:hover {
+    color: #f3e2b8;
+    background: #5c0e16;
+    border-color: #5c0e16;
+  }
+}
+.hallway-mode-toggle:focus-visible {
+  outline: 2px solid #5c0e16;
+  outline-offset: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hallway-mode-toggle { transition: none; }
+}

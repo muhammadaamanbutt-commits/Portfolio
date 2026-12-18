@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import Sidebar from './components/Sidebar';
 import MainContent from './components/MainContent';
+import GraphicPortfolioSection from './components/GraphicPortfolioSection';
 import BackgroundEffects from './components/BackgroundEffects';
 import MouseSpotlight from './components/MouseSpotlight';
 import './css/style.css';
@@ -23,7 +24,7 @@ const App = () => {
   useEffect(() => {
     AOS.init({ once: true, offset: 50 });
     const handleScroll = () => {
-      const sections = ['about', 'resume', 'projectsection'];
+      const sections = ['about', 'resume', 'projectsection', 'graphicdesign'];
       let current = "";
 
       sections.forEach((id) => {
@@ -59,18 +60,21 @@ const App = () => {
 
   return (
     <>
-      <MouseSpotlight />
-      <main className="container-fluid pt-0 pb-4">
-        <div className="intro">
-          <Sidebar
-            activeSection={activeSection}
-            theme={theme}
-            onToggleTheme={handleToggleTheme}
-          />
-          <MainContent />
-        </div>
-        <BackgroundEffects />
-      </main>
+      <div className="original-root">
+        <MouseSpotlight />
+        <main className="container-fluid pt-0 pb-4">
+          <div className="intro">
+            <Sidebar
+              activeSection={activeSection}
+              theme={theme}
+              onToggleTheme={handleToggleTheme}
+            />
+            <MainContent />
+          </div>
+          <BackgroundEffects />
+        </main>
+      </div>
+      <GraphicPortfolioSection />
     </>
   );
 };
