@@ -24,7 +24,7 @@ const App = () => {
   });
 
   useEffect(() => {
-    AOS.init({ once: true, offset: 50 });
+    AOS.init({ once: false, mirror: true, offset: 50 });
     const handleScroll = () => {
       const sections = ['about', 'resume', 'projectsection', 'graphicdesign'];
       let current = "";
