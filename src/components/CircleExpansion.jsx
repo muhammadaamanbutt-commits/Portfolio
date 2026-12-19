@@ -4,12 +4,16 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
+// Mobile browser toolbars resize the window while scrolling; that must never re-measure the pin.
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 const VOID = '#12060a'; // Site B background
 const PARCHMENT = '#f3e2b8';
 const CRIMSON = '#e8352f'; // fallback for the accent line of Site B's headline
 const PIN_VIEWPORTS = 2.0; // pin length in viewport heights (reduced to 2 scrolls across all screens)
 const START_SCALE = 1.25; // size of the name while it is centred on the circle
+const TOTAL = 2.75; // timeline length in viewport heights of scroll
+const LANDED = 0.9999; // raw scroll progress at which the real headline takes over
 
 // Timeline units are viewport heights of scroll:
 //   0 - 1.0    dot grows into a full-screen circle
@@ -18,6 +22,14 @@ const START_SCALE = 1.25; // size of the name while it is centred on the circle
 //   1.75 - 2.75 Site B slides up over the circle while the SAME name moves, scales and
 //              recolours into Site B's real headline. At the end the real headline is
 //              revealed and the overlay is hidden, so there is only ever one name.
+//
+// The circle, label and fades keep their scrub smoothing. The name's travel runs on its own
+// scroll-locked timeline (scrub: true) so it stays exactly in step with Site B, which scrolls
+// natively. Smoothing it made the name trail the page and then drift into place.
+//
+// On touch devices the page normally scrolls on the browser's compositor thread while GSAP moves
+// the overlay on the main thread, so a very hard flick can pull them briefly out of step.
+// normalizeScroll routes touch scrolling through the same loop so they can no longer disagree.
 function CircleExpansion() {
   const dotRef = useRef(null);
   const nameRef = useRef(null);
@@ -34,6 +46,12 @@ function CircleExpansion() {
     const html = document.documentElement;
     const lines = name.querySelectorAll('span');
 
+    // The portal section is exactly 100svh, the same unit the curtain uses to pull Site B up.
+    // Measuring it (not window.innerHeight) keeps the pin length and Site B's arrival identical
+    // even when a phone's toolbar shows or hides.
+    const vw = () => section.clientWidth;
+    const vh = () => section.offsetHeight;
+
     const headline = () => document.querySelector('.graphic-root .hero-headline');
 
     // Make the overlay typeset exactly like Site B's headline.
@@ -46,23 +64,26 @@ function CircleExpansion() {
       name.style.letterSpacing = cs.letterSpacing;
     };
 
-    // Where the real headline will sit once Site B has slid fully into place.
+    // Where the real headline will sit once Site B has slid fully into place (its top at 0).
+    // A fixed hero is already viewport-relative. An in-flow hero moves with Site B, so it is
+    // measured from Site B's current top, which is 0 at the end of the pin.
     const target = () => {
       sync();
       const h = headline();
       if (!h) return { x: 0, y: 0 };
       const hero = h.closest('.hero');
-      const header = document.querySelector('.graphic-root .site-header');
+      const root = h.closest('.graphic-root');
       const hr = h.getBoundingClientRect();
-      const heroTop = hero ? hero.getBoundingClientRect().top : hr.top;
-      return { x: hr.left, y: (header ? header.offsetHeight : 0) + (hr.top - heroTop) };
+      const fixed = hero ? getComputedStyle(hero).position === 'fixed' : false;
+      const rootTop = fixed || !root ? 0 : root.getBoundingClientRect().top;
+      return { x: hr.left, y: hr.top - rootTop };
     };
 
     const start = () => {
       sync();
       return {
-        x: (window.innerWidth - name.offsetWidth * START_SCALE) / 2,
-        y: (window.innerHeight - name.offsetHeight * START_SCALE) / 2,
+        x: (vw() - name.offsetWidth * START_SCALE) / 2,
+        y: (vh() - name.offsetHeight * START_SCALE) / 2,
       };
     };
 
@@ -72,7 +93,7 @@ function CircleExpansion() {
     };
 
     // Largest scale a dot of this size needs to reach the farthest corner.
-    const maxScale = () => (Math.hypot(window.innerWidth, window.innerHeight) / dot.offsetWidth) * 1.05;
+    const maxScale = () => (Math.hypot(vw(), vh()) / dot.offsetWidth) * 1.05;
 
     const mm = gsap.matchMedia();
     mm.add(
@@ -93,20 +114,22 @@ function CircleExpansion() {
         // held back until the overlay name has landed on it.
         html.classList.add('portal-curtain', 'portal-hold-name');
 
+        // The full-screen circle is a large scaled layer; keep it on the GPU so it never repaints.
+        dot.style.willChange = 'transform';
+
+        // Touch devices only: keep native scrolling and the overlay on one clock. Nested scrollable
+        // areas (the open nav menu, the hero's overflow fallback) keep scrolling natively.
+        const normalized = ScrollTrigger.isTouch ? ScrollTrigger.normalizeScroll({ allowNestedScroll: true }) : null;
+
+        const pinEnd = () => '+=' + vh() * PIN_VIEWPORTS;
+
+        // Circle, label and fades: unchanged, still smoothed.
         const tl = gsap.timeline({
           defaults: { ease: 'none' },
-          onUpdate: () => {
-            const done = tl.progress() >= 0.9999;
-            name.dataset.done = done ? 'true' : 'false';
-            html.classList.toggle('portal-hold-name', !done);
-            // Hide the mouse spotlight as soon as the circle starts expanding; it comes back
-            // if the visitor scrolls back up to the 2x2 grid.
-            html.classList.toggle('portal-hide-spotlight', tl.progress() > 0.005);
-          },
           scrollTrigger: {
             trigger: section,
             start: 'top top',
-            end: () => '+=' + window.innerHeight * PIN_VIEWPORTS,
+            end: pinEnd,
             pin: true,
             scrub: 0.6,
             anticipatePin: 1,
@@ -119,6 +142,36 @@ function CircleExpansion() {
           .fromTo(name, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.15 }, 0.5)
           .to(title, { opacity: 1, duration: 0.25 }, 1)
           .to(title, { opacity: 0, duration: 0.35 }, 1.75)
+          // Keeps this timeline at its original length so the scroll mapping above is unchanged.
+          .set({}, {}, TOTAL);
+
+        // Swap overlay and real headline from the REAL scroll position, never the smoothed one,
+        // so a fast fling can neither leave the overlay over the portfolio nor leave a gap.
+        const apply = (self) => {
+          const p = self.progress;
+          const landed = p >= LANDED;
+          name.dataset.done = landed || p <= 0.0001 ? 'true' : 'false';
+          html.classList.toggle('portal-hold-name', !landed);
+          // Hide the mouse spotlight as soon as the circle starts expanding; it comes back
+          // if the visitor scrolls back up to the 2x2 grid.
+          html.classList.toggle('portal-hide-spotlight', p > 0.005);
+        };
+
+        // The name's travel: same path, easing, timing and colour change, but locked 1:1 to scroll.
+        const travel = gsap.timeline({
+          defaults: { ease: 'none' },
+          scrollTrigger: {
+            trigger: section,
+            start: 'top top',
+            end: pinEnd,
+            scrub: true,
+            invalidateOnRefresh: true,
+            onUpdate: apply,
+            onRefresh: apply,
+          },
+        });
+
+        travel
           .fromTo(
             name,
             { x: () => start().x, y: () => start().y, scale: START_SCALE, transformOrigin: '0 0' },
@@ -127,7 +180,31 @@ function CircleExpansion() {
           )
           .fromTo(lines[1], { color: PARCHMENT }, { color: accent, duration: 1, ease: 'power2.inOut' }, 1.75);
 
-        return () => html.classList.remove('portal-curtain', 'portal-hold-name', 'portal-hide-spotlight');
+        // The landing spot depends on the header height and the hero layout. If either settles
+        // after the last measurement (fonts, toolbar, hydration), re-measure once, debounced.
+        let timer = 0;
+        let primed = false;
+        const ro = typeof ResizeObserver !== 'undefined'
+          ? new ResizeObserver(() => {
+              if (!primed) { primed = true; return; }
+              clearTimeout(timer);
+              timer = setTimeout(() => ScrollTrigger.refresh(), 150);
+            })
+          : null;
+        if (ro) {
+          const header = document.querySelector('.graphic-root .site-header');
+          const heroContent = document.querySelector('.graphic-root .hero-content');
+          if (header) ro.observe(header);
+          if (heroContent) ro.observe(heroContent);
+        }
+
+        return () => {
+          clearTimeout(timer);
+          if (ro) ro.disconnect();
+          if (normalized) ScrollTrigger.normalizeScroll(false);
+          dot.style.willChange = '';
+          html.classList.remove('portal-curtain', 'portal-hold-name', 'portal-hide-spotlight');
+        };
       }
     );
 
