@@ -41,6 +41,25 @@
   overflow: hidden;
 }
 
+/* Hold: extra scroll distance between the hero and the hallway gallery. While the visitor
+   scrolls through this gap the hero stays stuck in view, so all of its content can be read
+   before the gallery starts sliding up over it. Increase --hero-hold for a longer pause. */
+.graphic-root {
+  --hero-hold: 60svh;
+}
+
+.graphic-root .graphic-main .gallery {
+  margin-block-start: var(--hero-hold);
+}
+
+/* Hide the original site's mouse spotlight while the portal circle is expanding. The class is
+   set by CircleExpansion.jsx and removed again if the visitor scrolls back up. */
+.portal-hide-spotlight .spotlight {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
 .graphic-root .graphic-main .hero-content {
   min-block-size: calc(var(--hero-height) - var(--header-height));
 }

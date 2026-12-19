@@ -99,6 +99,9 @@ function CircleExpansion() {
             const done = tl.progress() >= 0.9999;
             name.dataset.done = done ? 'true' : 'false';
             html.classList.toggle('portal-hold-name', !done);
+            // Hide the mouse spotlight as soon as the circle starts expanding; it comes back
+            // if the visitor scrolls back up to the 2x2 grid.
+            html.classList.toggle('portal-hide-spotlight', tl.progress() > 0.005);
           },
           scrollTrigger: {
             trigger: section,
@@ -124,7 +127,7 @@ function CircleExpansion() {
           )
           .fromTo(lines[1], { color: PARCHMENT }, { color: accent, duration: 1, ease: 'power2.inOut' }, 1.75);
 
-        return () => html.classList.remove('portal-curtain', 'portal-hold-name');
+        return () => html.classList.remove('portal-curtain', 'portal-hold-name', 'portal-hide-spotlight');
       }
     );
 
