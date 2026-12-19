@@ -5,12 +5,12 @@ import CircleExpansion from './CircleExpansion';
 
 gsap.registerPlugin(ScrollTrigger);
 
-// Placeholder copy (replace in Phase 6). Each title is two lines.
+// Portal blocks content - each title is two lines
 const BLOCKS = [
-  { id: 'block-1', title: ['Block 1', 'Title'], sub: 'Subtext' },
-  { id: 'block-2', title: ['Block 2', 'Title'], sub: 'Subtext' },
-  { id: 'block-3', title: ['Block 3', 'Title'], sub: 'Subtext' },
-  { id: 'block-4', title: ['Block 4', 'Title'], sub: 'Subtext' },
+  { id: 'block-1', title: ['Web', 'Development'], sub: 'Moodboard / Wireframing / Concepts in Animation / Design / Development' },
+  { id: 'block-2', title: ['UI/UX', 'Design'], sub: 'UX Research / Design Concepts / Animation / Webdesign' },
+  { id: 'block-3', title: ['Graphic', 'Design'], sub: 'Visual Identity / Packaging / Editorial Design / Brand Systems' },
+  { id: 'block-4', title: ['Creative', 'Direction'], sub: 'Art Direction / Typography / Color Theory / Print Design' },
 ];
 
 function PortalSection() {
