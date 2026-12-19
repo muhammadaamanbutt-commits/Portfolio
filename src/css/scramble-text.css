@@ -1,0 +1,17 @@
+/* Per-letter slots for the portal headings. Each slot is as wide as the letter it will end
+   on (via the hidden ::before), so scrambling through random letters never shifts the layout. */
+.scramble-letter {
+  position: relative;
+  display: inline-block;
+}
+
+.scramble-letter::before {
+  content: attr(data-letter);
+  visibility: hidden;
+}
+
+.scramble-glyph {
+  position: absolute;
+  inset: 0;
+  text-align: center;
+}

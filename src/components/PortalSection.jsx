@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import CircleExpansion from './CircleExpansion';
+import ScrambleTitle from './ScrambleTitle';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -45,10 +46,7 @@ function PortalSection() {
       <div className='portal-grid'>
         {BLOCKS.map((block) => (
           <div className='portal-block' key={block.id}>
-            <h2 className='portal-title'>
-              <span>{block.title[0]}</span>
-              <span>{block.title[1]}</span>
-            </h2>
+            <ScrambleTitle lines={block.title} />
             <p className='portal-sub'>{block.sub}</p>
           </div>
         ))}
