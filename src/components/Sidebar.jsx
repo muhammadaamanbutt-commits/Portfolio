@@ -1,6 +1,6 @@
 import SocialLinks from './SocialLinks';
 import '../css/style.css';
-import image from '../assets/profile-pic.png';
+import image from '../assets/profile-pic.webp';
 
 const Sidebar = ({ activeSection, theme, onToggleTheme }) => {
     return (

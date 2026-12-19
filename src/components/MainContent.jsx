@@ -1,15 +1,15 @@
 import AboutSection from './AboutSection';
 import ResumeSection from './ResumeSection';
 import ProjectSection from './ProjectSection';
-import brarchitectsImage from '../assets/projects/br-architects.png';
-import creativeDigitalAgencyImage from '../assets/projects/creative-digital-agency.png';
-import myWebsiteImage from '../assets/projects/my-website.png';
-import fastFoodRestaurantImage from '../assets/projects/fast-food-restaurant.png';
-import airCanvasImage from '../assets/projects/air-canvas.png';
-import mikonProjectImage from '../assets/projects/mikon-project.png';
-import elodieMarshImage from '../assets/projects/elodie-marsh-portfolio.png';
-import numberGuessingGameImage from '../assets/projects/number-guessing-game.png';
-import semanticCompassImage from '../assets/projects/semantic-compass.png'
+import brarchitectsImage from '../assets/projects/br-architects.webp';
+import creativeDigitalAgencyImage from '../assets/projects/creative-digital-agency.webp';
+import myWebsiteImage from '../assets/projects/my-website.webp';
+import fastFoodRestaurantImage from '../assets/projects/fast-food-restaurant.webp';
+import airCanvasImage from '../assets/projects/air-canvas.webp';
+import mikonProjectImage from '../assets/projects/mikon-project.webp';
+import elodieMarshImage from '../assets/projects/elodie-marsh-portfolio.webp';
+import numberGuessingGameImage from '../assets/projects/number-guessing-game.webp';
+import semanticCompassImage from '../assets/projects/semantic-compass.webp'
 
 import '../css/style.css';
 import Footer from './Footer';
