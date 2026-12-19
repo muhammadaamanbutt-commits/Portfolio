@@ -13,6 +13,17 @@
   width: 100%;
 }
 
+/* The mouse spotlight is drawn above the portal (blocks and expanding circle, z-index 2) so
+   its shrink-and-fade is visible there, but still below the graphic site (z-index 3, later in
+   the page), which slides up over it. Its radius comes from --spot-r, set by MouseSpotlight.jsx
+   as the circle expands. The extra class gives this rule priority over css/style.css. */
+.original-root .spotlight {
+  z-index: 3;
+  background: radial-gradient(var(--spot-r, 500px) at var(--x) var(--y),
+      var(--spotlight-color),
+      transparent 80%);
+}
+
 /* Navbar sticks on every screen size. Never put overflow on ancestors of the header or hero:
    it would break sticky. */
 .graphic-root .site-header {
@@ -50,14 +61,6 @@
 
 .graphic-root .graphic-main .gallery {
   margin-block-start: var(--hero-hold);
-}
-
-/* Hide the original site's mouse spotlight while the portal circle is expanding. The class is
-   set by CircleExpansion.jsx and removed again if the visitor scrolls back up. */
-.portal-hide-spotlight .spotlight {
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.3s ease, visibility 0.3s ease;
 }
 
 .graphic-root .graphic-main .hero-content {
