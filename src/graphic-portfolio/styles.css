@@ -712,6 +712,36 @@
       color: var(--ash-dim);
     }
 
+    .footer-credits {
+      margin-block-start: 3rem;
+      padding-block-start: 2rem;
+      border-block-start: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: .5rem;
+    }
+
+    .footer-credit-text {
+      font-size: .875rem;
+      line-height: 1.6;
+      color: var(--ash-dim);
+      margin: 0;
+    }
+
+    .footer-top-link {
+      display: inline-block;
+      margin-block-start: 1rem;
+      font-size: .875rem;
+      font-weight: 600;
+      color: var(--ember);
+      text-decoration: none;
+      transition: color .2s ease;
+    }
+
+    .footer-top-link:hover {
+      color: var(--crimson-2);
+    }
+
     @media (max-width: 53.999rem) {
       .js .nav-toggle {
         display: inline-flex;
