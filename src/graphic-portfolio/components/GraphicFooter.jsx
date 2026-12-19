@@ -1,3 +1,13 @@
+// Back to Top returns to the profile picture at the very top of the page (the old #main anchor
+// stopped at the about section, below it).
+const backToTop = (e) => {
+  e.preventDefault()
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' })
+  const profileLink = document.querySelector('#profile-pic a')
+  if (profileLink) profileLink.focus({ preventScroll: true })
+}
+
 export default function GraphicFooter() { 
   return (
     <footer className="site-footer" id="contact" aria-labelledby="contact-title" tabIndex="-1">
@@ -18,7 +28,7 @@ export default function GraphicFooter() {
           <p className="footer-credit-text">
             © {new Date().getFullYear()} All Rights Reserved.
           </p>
-          <a href="#main" className="footer-top-link">Back to Top ↑</a>
+          <a href="#profile-pic" className="footer-top-link" onClick={backToTop}>Back to Top ↑</a>
         </div>
       </div>
     </footer>
