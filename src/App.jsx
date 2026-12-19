@@ -25,6 +25,24 @@ const App = () => {
 
   useEffect(() => {
     AOS.init({ once: false, mirror: true, offset: 50 });
+
+    // The page height changes after startup (lazy images, hallway scene, fonts), which leaves
+    // AOS with stale trigger positions. Re-measure whenever that happens.
+    let refreshTimer = 0;
+    const scheduleRefresh = () => {
+      clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(() => AOS.refreshHard(), 150);
+    };
+    window.addEventListener('load', scheduleRefresh);
+    document.addEventListener('load', scheduleRefresh, true); // image loads (capture, load doesn't bubble)
+    document.fonts?.ready.then(scheduleRefresh);
+    let resizeObserver;
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(scheduleRefresh);
+      resizeObserver.observe(document.body);
+    }
+    scheduleRefresh();
+
     const handleScroll = () => {
       const sections = ['about', 'resume', 'projectsection', 'graphicdesign'];
       let current = "";
@@ -48,7 +66,13 @@ const App = () => {
       window.scrollTo(0, 0);
     }, 100);
 
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('load', scheduleRefresh);
+      document.removeEventListener('load', scheduleRefresh, true);
+      clearTimeout(refreshTimer);
+      resizeObserver?.disconnect();
+    };
   }, []);
 
   useEffect(() => {
