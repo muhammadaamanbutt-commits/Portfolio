@@ -2,6 +2,9 @@
  * Device profile for the 3D hallway. Single source of truth for 2D vs 3D gating.
  * No React in here. See .kilo/plans/mobile-touch-3d-hallway-plan.md (section 4.1).
  *
+ * The 3D hallway is the default on every page load. The 2D list only appears when the visitor taps
+ * 'View as list' during the current visit (not persisted), or when WebGL2 is unavailable.
+ *
  * Dev/QA URL overrides (harmless in production):
  *   ?hallway=3d | ?hallway=2d          force the mode
  *   ?hallway-tier=high|medium|low      force a quality tier
@@ -17,8 +20,8 @@ export const HALLWAY_FLAGS = {
 export const DESKTOP_QUERY = '(min-width: 54rem) and (hover: hover) and (pointer: fine)'
 export const TOUCH_QUERY = '(hover: none) and (pointer: coarse)'
 export const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
-const REDUCED_DATA_QUERY = '(prefers-reduced-data: reduce)'
 
+// Legacy storage keys: only used to clear values saved by earlier versions.
 const USER_KEY = 'hallway-mode'
 const SESSION_KEY = 'hallway-forced-2d'
 const CHANGE_EVENT = 'hallway-profile-change'
@@ -34,14 +37,19 @@ function matches(query) {
   return Boolean(media(query)?.matches)
 }
 
-function readStorage(kind, key) {
-  try { return window[kind].getItem(key) } catch { return null }
-}
 function writeStorage(kind, key, value) {
   try {
     if (value === null) window[kind].removeItem(key)
     else window[kind].setItem(key, value)
   } catch { /* storage can be blocked; ignore */ }
+}
+
+// The visitor's choice lives in memory only, so every refresh starts in 3D.
+let userMode = null
+if (hasWindow()) {
+  // Clear flags saved by earlier versions so they can no longer force the list on refresh.
+  writeStorage('localStorage', USER_KEY, null)
+  writeStorage('sessionStorage', SESSION_KEY, null)
 }
 
 let webgl2Cache = null
@@ -88,20 +96,12 @@ function getTouchLock() {
   return touchLock
 }
 
-function isDataSaver() {
-  const connection = navigator.connection
-  if (connection?.saveData === true) return true
-  if (['slow-2g', '2g', '3g'].includes(connection?.effectiveType)) return true
-  return matches(REDUCED_DATA_QUERY)
-}
-
 function off(reason, extra = {}) {
   return { enabled: false, deviceClass: 'desktop', tier: 'high', touch: false, reason, ...extra }
 }
 
-function compute({ ignoreUser = false, ignoreSession = false } = {}) {
-  if (!hasWindow() || !media(REDUCED_MOTION_QUERY)) return off('no-window')
-  if (matches(REDUCED_MOTION_QUERY)) return off('reduced-motion')
+function compute({ ignoreUser = false } = {}) {
+  if (!hasWindow()) return off('no-window')
 
   const params = getParams()
   const forced = params.get('hallway')
@@ -116,10 +116,8 @@ function compute({ ignoreUser = false, ignoreSession = false } = {}) {
   if (forced === '2d') return off('override', { deviceClass, touch })
   if (forced === '3d') return hasWebGL2() ? on('override') : off('no-webgl2', { deviceClass, touch })
 
-  if (!ignoreUser && readStorage('localStorage', USER_KEY) === '2d') return off('user-2d', { deviceClass, touch })
-  if (!ignoreSession && readStorage('sessionStorage', SESSION_KEY) === '1') return off('forced-2d', { deviceClass, touch })
+  if (!ignoreUser && userMode === '2d') return off('user-2d', { deviceClass, touch })
   if (!hasWebGL2()) return off('no-webgl2', { deviceClass, touch })
-  if (touch && isDataSaver()) return off('save-data', { deviceClass, touch })
 
   if (!touch) {
     return on(matches(DESKTOP_QUERY) ? 'desktop' : 'narrow-desktop')
@@ -154,25 +152,21 @@ export function getHallwayProfile() {
   return stable(compute())
 }
 
-/** True when the device could run 3D if the user or session had not chosen 2D (drives the 'View in 3D' toggle). */
+/** True when the device could run 3D if the visitor had not chosen the list (drives the 'View in 3D' toggle). */
 export function canRunHallway() {
-  return compute({ ignoreUser: true, ignoreSession: true }).enabled
+  return compute({ ignoreUser: true }).enabled
 }
 
-/** Persist the visitor's choice. '3d' clears any slow-device flag so they can retry; null clears the choice. */
+/** Remember the visitor's choice for this visit only. null clears it. */
 export function setUserHallwayMode(mode) {
-  writeStorage('localStorage', USER_KEY, mode === '2d' || mode === '3d' ? mode : null)
-  if (mode === '3d') writeStorage('sessionStorage', SESSION_KEY, null)
+  userMode = mode === '2d' || mode === '3d' ? mode : null
   if (hasWindow()) window.dispatchEvent(new Event(CHANGE_EVENT))
 }
 
-/** Called by the runtime governor when a device cannot keep up: stay 2D for the rest of the session. */
-export function reportHallwayFallback() {
-  writeStorage('sessionStorage', SESSION_KEY, '1')
-  if (hasWindow()) window.dispatchEvent(new Event(CHANGE_EVENT))
-}
+/** Kept for the scene's onFallback callback. Slow devices no longer get switched to the list automatically. */
+export function reportHallwayFallback() {}
 
-/** Subscribe to live changes (desktop media queries, user toggle, fallback). Returns an unsubscribe function. */
+/** Subscribe to live changes (desktop media queries, user toggle). Returns an unsubscribe function. */
 export function subscribeHallwayProfile(callback) {
   if (!hasWindow()) return () => {}
   const queries = [media(DESKTOP_QUERY), media(REDUCED_MOTION_QUERY)].filter(Boolean)
