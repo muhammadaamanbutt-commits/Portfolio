@@ -14,6 +14,7 @@ const PIN_VIEWPORTS = 2.0; // pin length in viewport heights (reduced to 2 scrol
 const START_SCALE = 1.25; // size of the name while it is centred on the circle
 const TOTAL = 2.75; // timeline length in viewport heights of scroll
 const LANDED = 0.9999; // raw scroll progress at which the real headline takes over
+const DOT_START_PX = 10; // diameter of the dot before it starts growing
 
 // Timeline units are viewport heights of scroll:
 //   0 - 1.0    dot grows into a full-screen circle
@@ -92,8 +93,21 @@ function CircleExpansion() {
       return a ? getComputedStyle(a).color : CRIMSON;
     };
 
-    // Largest scale a dot of this size needs to reach the farthest corner.
-    const maxScale = () => (Math.hypot(vw(), vh()) / dot.offsetWidth) * 1.05;
+    // The dot is built at its FINAL size (a circle that reaches the farthest corner) and is
+    // scaled from a small value up to 1. Scaling a tiny element up makes the browser stretch a
+    // low-resolution bitmap, which looks pixelated until a resize forces a re-raster. Starting
+    // from a large element means the browser only ever shrinks it, so the edge stays sharp.
+    const sizeDot = () => {
+      const d = Math.ceil(Math.hypot(vw(), vh()) * 1.05);
+      dot.style.width = d + 'px';
+      dot.style.height = d + 'px';
+      dot.style.margin = -d / 2 + 'px 0 0 ' + -d / 2 + 'px';
+    };
+    const startScale = () => DOT_START_PX / dot.offsetWidth;
+
+    // Re-size the dot before every ScrollTrigger measurement (resize, font load, refresh).
+    sizeDot();
+    ScrollTrigger.addEventListener('refreshInit', sizeDot);
 
     const mm = gsap.matchMedia();
     mm.add(
@@ -102,7 +116,8 @@ function CircleExpansion() {
         if (context.conditions.reduce) {
           // Static final state: full dark circle and label; Site B shows its own headline.
           const applyFinal = () => {
-            gsap.set(dot, { scale: maxScale(), backgroundColor: VOID });
+            sizeDot();
+            gsap.set(dot, { scale: 1, backgroundColor: VOID });
             gsap.set(title, { opacity: 1 });
           };
           applyFinal();
@@ -113,9 +128,6 @@ function CircleExpansion() {
         // Site B is pulled up over the pinned portal (curtain), and its real headline is
         // held back until the overlay name has landed on it.
         html.classList.add('portal-curtain', 'portal-hold-name');
-
-        // The full-screen circle is a large scaled layer; keep it on the GPU so it never repaints.
-        dot.style.willChange = 'transform';
 
         // Touch devices only: keep native scrolling and the overlay on one clock. Nested scrollable
         // areas (the open nav menu, the hero's overflow fallback) keep scrolling natively.
@@ -137,7 +149,7 @@ function CircleExpansion() {
           },
         });
 
-        tl.to(dot, { scale: maxScale, duration: 1 }, 0)
+        tl.fromTo(dot, { scale: startScale }, { scale: 1, duration: 1 }, 0)
           .to(dot, { backgroundColor: VOID, duration: 0.15 }, 0)
           .fromTo(name, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.15 }, 0.5)
           .to(title, { opacity: 1, duration: 0.25 }, 1)
@@ -202,7 +214,6 @@ function CircleExpansion() {
           clearTimeout(timer);
           if (ro) ro.disconnect();
           if (normalized) ScrollTrigger.normalizeScroll(false);
-          dot.style.willChange = '';
           html.classList.remove('portal-curtain', 'portal-hold-name', 'portal-hide-spotlight');
         };
       }
@@ -211,7 +222,13 @@ function CircleExpansion() {
     // Anton changes the headline's size once it loads, so re-measure then.
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ScrollTrigger.refresh());
 
-    return () => mm.revert();
+    return () => {
+      ScrollTrigger.removeEventListener('refreshInit', sizeDot);
+      mm.revert();
+      dot.style.width = '';
+      dot.style.height = '';
+      dot.style.margin = '';
+    };
   }, []);
 
   return (
