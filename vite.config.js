@@ -11,6 +11,9 @@ const scopeSelector = (raw, mode) => {
   const s = raw.trim()
   if (!s || s.startsWith(GRAPHIC) || s.startsWith(ORIGINAL)) return s
   if (mode === 'original') return ROOT_LIKE.test(s) ? s : `${ORIGINAL} ${s}`
+  // The drawer portals its close button straight onto <body>, outside .graphic-root, so its
+  // `body > .project-detail-screen__close` rules must stay exactly as written to match it.
+  if (s.startsWith('body > .project-detail-screen__close')) return s
   // Graphic variables also reach the close button that the drawer portals onto <body>.
   if (s === ':root') return `${GRAPHIC}, .project-detail-screen__close`
   if (ROOT_LIKE.test(s)) return s.replace(ROOT_LIKE, GRAPHIC)

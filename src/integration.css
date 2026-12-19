@@ -102,3 +102,24 @@
 .graphic-root :where(h1, h2, h3) {
   line-height: inherit;
 }
+
+/* Poster detail screen: it is a full-screen takeover, but it lives inside .gallery (z-index 2),
+   which sits below the sticky site header (z-index 30). While a poster is open, lift the gallery
+   above the header so the header and its nav toggle are covered, and the fixed close cross floats
+   over the screen's empty top-right corner instead of on top of the toggle. The drawer only
+   renders while a poster is open, so :has() switches this on and off by itself. */
+.graphic-root:has(.project-detail-screen) .gallery {
+  z-index: 40;
+}
+
+.graphic-root:has(.project-detail-screen) .scroll-progress {
+  opacity: 0;
+}
+
+/* Very small phones: the top bar is shorter, so tuck the close cross in a little tighter. */
+@media (max-width: 23rem) {
+  body > .project-detail-screen__close {
+    top: max(.4rem, env(safe-area-inset-top, 0px));
+    right: max(.5rem, env(safe-area-inset-right, 0px));
+  }
+}
