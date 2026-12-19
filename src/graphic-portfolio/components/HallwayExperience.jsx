@@ -7,6 +7,7 @@ import {
   subscribeHallwayProfile,
 } from './hallwayProfile.js'
 import '../hallway-mode.css'
+import '../poster-menu.css'
 
 const PROJECTS = [
   { id: 'nightpulse', number: '01', title: 'NightPulse' },
@@ -36,11 +37,13 @@ function HallwayShell({ shellRef, touch = false }) {
         <div className="hallway-progress" aria-hidden="true"><span className="hallway-progress__fill" /></div>
         <div className="hallway-preview__controls" aria-hidden="true">
           <div className="hallway-preview__caption">
-            {PROJECTS.map(project => (
-              <span className="hallway-project-button" key={project.id}>
-                <span>{project.number}</span> {project.title}
+            <div className="poster-menu">
+              <span className="hallway-project-button poster-menu__trigger">
+                <span className="poster-menu__count">{String(PROJECTS.length).padStart(2, '0')}</span>
+                POSTERS
+                <svg className="poster-menu__chevron" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2 8l4-4 4 4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
               </span>
-            ))}
+            </div>
           </div>
           <span className="hallway-preview__hint">{touch ? 'SWIPE UP TO EXPLORE ↓' : 'SCROLL TO EXPLORE ↓'}</span>
         </div>

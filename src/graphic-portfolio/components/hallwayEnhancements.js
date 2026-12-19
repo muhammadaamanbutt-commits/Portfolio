@@ -324,7 +324,7 @@ export function addHallwayEnhancements({
   }
   if (useParallax) window.addEventListener('pointermove', onWindowPointer, { passive: true })
 
-  const buttons = section ? [...section.querySelectorAll('.hallway-project-button')] : []
+  const buttons = section ? [...section.querySelectorAll('.poster-menu__item')] : []
   const hint = section ? section.querySelector('.hallway-preview__hint') : null
   const posterCenters = posters.map(poster => poster.z + 5)
   let lastNear = -2

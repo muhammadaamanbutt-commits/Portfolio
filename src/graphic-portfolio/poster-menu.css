@@ -1,0 +1,383 @@
+/* POSTERS drop-up for the 3D hallway: one pill that opens a card listing every poster.
+   Palette comes from the graphic site itself: maroon, crimson, parchment and brass. */
+
+.poster-menu {
+  --pm-row: 3.5rem;
+  position: relative;
+  display: inline-flex;
+}
+
+/* Trigger: reuses the .hallway-project-button pill; the chevron flips while open. */
+.hallway-preview .poster-menu__trigger {
+  gap: .55rem;
+  padding-inline: 1.1rem 1rem;
+  letter-spacing: .14em;
+}
+.poster-menu__chevron {
+  flex: none;
+  transition: transform .3s cubic-bezier(.2, .78, .25, 1);
+}
+.hallway-preview .poster-menu .poster-menu__trigger.hallway-project-button[aria-expanded="true"] {
+  border-color: #5c0e16;
+  background: #5c0e16;
+  color: #f3e2b8;
+  backdrop-filter: none;
+}
+.poster-menu__trigger[aria-expanded="true"] .poster-menu__chevron {
+  transform: rotate(180deg);
+}
+.hallway-preview .poster-menu__trigger:hover .poster-menu__count,
+.hallway-preview .poster-menu__trigger[aria-expanded="true"] .poster-menu__count {
+  color: #ffb18e;
+}
+
+/* Same crimson ring the old pills showed for the poster you are standing at. */
+.hallway-preview .poster-menu:has(.poster-menu__item[data-near="true"]) .poster-menu__trigger:not([aria-expanded="true"]) {
+  border-color: #d93829;
+  background: #fff7e3;
+  box-shadow: 0 0 0 2px #d93829, 0 8px 22px rgba(70, 50, 30, .22);
+  transform: translateY(-2px);
+}
+@media (hover: hover) {
+  .hallway-preview .poster-menu:has(.poster-menu__item[data-near="true"]) .poster-menu__trigger:not([aria-expanded="true"]):hover {
+    border-color: #5c0e16;
+    background: #5c0e16;
+    color: #f3e2b8;
+    box-shadow: 0 8px 22px rgba(70, 50, 30, .22);
+  }
+}
+
+/* While open the controls bar sits above the BACK TO START button. */
+.hallway-preview__controls:has(.poster-menu.is-open) {
+  z-index: 6;
+}
+
+/* Panel: rises from the pill. */
+.poster-menu__panel {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + .75rem);
+  z-index: 2;
+  width: min(19.5rem, calc(100vw - 2rem));
+  transform: translate(-50%, 12px) scale(.97);
+  transform-origin: 50% 100%;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .2s ease, transform .28s cubic-bezier(.2, .78, .25, 1), visibility 0s linear .28s;
+}
+.poster-menu.is-open .poster-menu__panel {
+  transform: translate(-50%, 0) scale(1);
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+.poster-menu__card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(92, 14, 22, .45);
+  border-radius: 14px;
+  background: #f3e2b8;
+  box-shadow: 0 22px 44px -12px rgba(53, 16, 22, .42), 0 2px 6px rgba(53, 16, 22, .18);
+}
+.poster-menu__caret {
+  position: absolute;
+  left: calc(50% - .5rem);
+  bottom: -.5rem;
+  width: 1rem;
+  height: 1rem;
+  transform: rotate(45deg);
+  border-right: 1px solid rgba(92, 14, 22, .45);
+  border-bottom: 1px solid rgba(92, 14, 22, .45);
+  border-bottom-right-radius: 3px;
+  background: #f3e2b8;
+}
+
+/* Header strip with a thin brass pinstripe, like the poster frames in the hall. */
+.poster-menu__head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .65rem .95rem .75rem;
+  background: #5c0e16;
+  color: #f3e2b8;
+  font-size: .62rem;
+  font-weight: 800;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+}
+.poster-menu__head::after {
+  content: "";
+  position: absolute;
+  inset: auto .95rem 3px;
+  height: 1px;
+  background: #cdbf9f;
+  opacity: .55;
+}
+.poster-menu__head-title {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+}
+.poster-menu__head-title::before {
+  content: "";
+  width: .4rem;
+  height: .4rem;
+  border-radius: 50%;
+  background: #d93829;
+  box-shadow: 0 0 8px rgba(217, 56, 41, .7);
+}
+.poster-menu__head-count {
+  color: #cdbf9f;
+}
+
+/* List: three rows tall. It only scrolls when there are more than three posters. */
+.poster-menu__scroller {
+  position: relative;
+}
+.poster-menu__scroller::before,
+.poster-menu__scroller::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  z-index: 2;
+  height: 1.1rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s ease;
+}
+.poster-menu__scroller::before {
+  top: 0;
+  background: linear-gradient(#f3e2b8, rgba(243, 226, 184, 0));
+}
+.poster-menu__scroller::after {
+  bottom: 0;
+  background: linear-gradient(rgba(243, 226, 184, 0), #f3e2b8);
+}
+.poster-menu__scroller[data-scroll="true"][data-top="false"]::before,
+.poster-menu__scroller[data-scroll="true"][data-bottom="false"]::after {
+  opacity: 1;
+}
+.poster-menu__list {
+  max-height: calc(var(--pm-row) * var(--pm-visible, 3));
+  overflow-y: hidden;
+  overscroll-behavior: contain;
+  scroll-snap-type: y proximity;
+}
+.poster-menu__list[data-scroll="true"] {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #5c0e16 transparent;
+}
+.poster-menu__list[data-scroll="true"]::-webkit-scrollbar {
+  width: 6px;
+}
+.poster-menu__list[data-scroll="true"]::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: #5c0e16;
+}
+
+/* Rows */
+.poster-menu__item {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 2.6rem minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: .55rem;
+  width: 100%;
+  height: var(--pm-row);
+  padding: 0 1rem 0 .95rem;
+  border: 0;
+  border-top: 1px solid rgba(92, 14, 22, .14);
+  background: transparent;
+  color: #351016;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  scroll-snap-align: start;
+  -webkit-tap-highlight-color: transparent;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity .28s ease, transform .32s cubic-bezier(.2, .78, .25, 1), color .2s ease;
+}
+.poster-menu__item:first-child {
+  border-top: 0;
+}
+.poster-menu.is-open .poster-menu__item {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(min(var(--i, 0), 5) * 45ms + 70ms), calc(min(var(--i, 0), 5) * 45ms + 70ms), 0s;
+}
+
+/* Maroon fill that sweeps in from the left. */
+.poster-menu__item::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #5c0e16;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform .34s cubic-bezier(.2, .78, .25, 1);
+}
+
+/* The poster you are standing at. */
+.poster-menu__item[data-near="true"] {
+  background: #fff7e3;
+}
+.poster-menu__item[data-near="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: #d93829;
+}
+
+.poster-menu__num {
+  color: #c81e2c;
+  font-size: 1.45rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -.03em;
+  font-variant-numeric: tabular-nums;
+  transition: color .2s ease;
+}
+.poster-menu__text {
+  display: grid;
+  gap: .22rem;
+  min-width: 0;
+}
+.poster-menu__title {
+  overflow: hidden;
+  font-size: .9rem;
+  font-weight: 800;
+  letter-spacing: .07em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.poster-menu__cat {
+  color: #7a5a52;
+  font-size: .6rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  transition: color .2s ease;
+}
+.poster-menu__go {
+  color: #5c0e16;
+  font-size: 1rem;
+  font-weight: 800;
+  opacity: .5;
+  transition: transform .25s ease, opacity .2s ease, color .2s ease;
+}
+
+.poster-menu__item:focus-visible,
+.poster-menu__item:active {
+  color: #f3e2b8;
+}
+.poster-menu__item:focus-visible::before,
+.poster-menu__item:active::before {
+  transform: scaleX(1);
+}
+.poster-menu__item:focus-visible .poster-menu__num,
+.poster-menu__item:active .poster-menu__num {
+  color: #ffb18e;
+}
+.poster-menu__item:focus-visible .poster-menu__cat,
+.poster-menu__item:active .poster-menu__cat {
+  color: rgba(243, 226, 184, .72);
+}
+.poster-menu__item:focus-visible .poster-menu__go,
+.poster-menu__item:active .poster-menu__go {
+  color: #f3e2b8;
+  opacity: 1;
+  transform: translate(2px, -2px);
+}
+.poster-menu__item:focus-visible {
+  outline: 2px solid #d93829;
+  outline-offset: -3px;
+}
+@media (hover: hover) {
+  .poster-menu__item:hover {
+    color: #f3e2b8;
+  }
+  .poster-menu__item:hover::before {
+    transform: scaleX(1);
+  }
+  .poster-menu__item:hover .poster-menu__num {
+    color: #ffb18e;
+  }
+  .poster-menu__item:hover .poster-menu__cat {
+    color: rgba(243, 226, 184, .72);
+  }
+  .poster-menu__item:hover .poster-menu__go {
+    color: #f3e2b8;
+    opacity: 1;
+    transform: translate(2px, -2px);
+  }
+}
+
+/* Footer, only present when the list can scroll. */
+.poster-menu__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: .5rem .95rem;
+  border-top: 1px solid rgba(92, 14, 22, .2);
+  color: #5c0e16;
+  font-size: .58rem;
+  font-weight: 800;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+}
+.poster-menu__foot-arrow {
+  display: inline-block;
+  animation: poster-menu-bob 1.4s ease-in-out infinite;
+}
+.poster-menu__foot[data-end="true"] .poster-menu__foot-arrow {
+  animation: none;
+  opacity: .35;
+}
+@keyframes poster-menu-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(3px); }
+}
+
+@media (max-width: 42rem) {
+  .poster-menu__panel {
+    width: min(20rem, calc(100vw - 1.5rem));
+  }
+}
+/* Short screens: tighter rows, and the list scrolls if the card would not fit. */
+@media (max-height: 35.999rem) {
+  .poster-menu {
+    --pm-row: 3rem;
+  }
+  .poster-menu__num {
+    font-size: 1.2rem;
+  }
+}
+@media (max-height: 30rem) {
+  .poster-menu__list {
+    max-height: 40svh;
+    overflow-y: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .poster-menu__panel,
+  .poster-menu__item,
+  .poster-menu__item::before,
+  .poster-menu__chevron,
+  .poster-menu__go {
+    transition: none;
+  }
+  .poster-menu__foot-arrow {
+    animation: none;
+  }
+}

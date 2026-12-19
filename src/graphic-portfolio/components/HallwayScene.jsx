@@ -35,6 +35,7 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { addHallwayEnhancements } from './hallwayEnhancements'
 import { createFrameGovernor } from './hallwayGovernor.js'
+import PosterMenu from './PosterMenu.jsx'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -1273,8 +1274,7 @@ const HallwayScene = memo(function HallwayScene({ profile, onProjectSelect, onSc
     }
   }, [])
 
-  const handleProjectButtonClick = useCallback(event => {
-    const projectId = event.currentTarget.dataset.projectId
+  const handleMenuSelect = useCallback(projectId => {
     if (!projectId) return
     if (onProjectSelectRef.current) onProjectSelectRef.current(projectId)
     else actionsRef.current?.focusPoster(projectId)
@@ -1312,18 +1312,7 @@ const HallwayScene = memo(function HallwayScene({ profile, onProjectSelect, onSc
         <div className="hallway-progress" role="progressbar" aria-label="Exhibition progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0% through the exhibition"><span className="hallway-progress__fill" ref={progressRef} /></div>
         <div className="hallway-preview__controls" aria-label="Gallery project navigation">
           <div className="hallway-preview__caption">
-            {POSTERS.map((poster, index) => (
-              <button
-                className="hallway-project-button"
-                type="button"
-                key={poster.id}
-                data-project-id={poster.id}
-                aria-label={`Open ${poster.title} project details`}
-                onClick={handleProjectButtonClick}
-              >
-                <span>0{index + 1}</span> {poster.title}
-              </button>
-            ))}
+            <PosterMenu posters={POSTERS} onSelect={handleMenuSelect} />
           </div>
           {focusedId && (
             <button className="hallway-reset-button" type="button" onClick={handleResetClick}>
