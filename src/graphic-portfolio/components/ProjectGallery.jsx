@@ -14,6 +14,7 @@ export default function ProjectGallery() {
 
   const openProject = useCallback((projectId, originRect = null, visibleImage = null) => {
     const project = projects.find(item => item.id === projectId)
+    if (project) sceneNavigationRef.current?.setPaused?.(true)
     if (project) setActiveSelection({
       project,
       originRect,
@@ -24,6 +25,7 @@ export default function ProjectGallery() {
 
   const closeProject = useCallback(() => {
     setActiveSelection(null)
+    sceneNavigationRef.current?.setPaused?.(false)
     sceneNavigationRef.current?.resetFocus()
   }, [])
 

@@ -378,7 +378,7 @@ nav a.active::before {
 .experience-card {
     padding: 1.5rem;
     border-radius: 0.5rem;
-    transition: all 0.3s ease;
+    transition: background-color 0.3s ease, box-shadow 0.3s ease, backdrop-filter 0.3s ease, border-color 0.3s ease, border-width 0.3s ease, color 0.3s ease;
     cursor: pointer;
     text-decoration: none;
     display: block;
@@ -564,6 +564,11 @@ nav a.active::before {
     border-radius: 50%;
 }
 
+
+#myCard,
+#myCard2 {
+    will-change: transform;
+}
 
 /* FOOTER */
 .site-footer {

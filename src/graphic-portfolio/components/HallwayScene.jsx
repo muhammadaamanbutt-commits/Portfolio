@@ -1116,6 +1116,7 @@ const HallwayScene = memo(function HallwayScene({ profile, onProjectSelect, onSc
     let animationFrame = 0
     let framePending = false
     let isInView = false
+    let paused = false
     let lastCamX = NaN
     let lastCamY = NaN
     let lastCamZ = NaN
@@ -1147,7 +1148,7 @@ const HallwayScene = memo(function HallwayScene({ profile, onProjectSelect, onSc
 
     const render = now => {
       framePending = false
-      if (!isInView || document.hidden) return
+      if (!isInView || paused || document.hidden) return
 
       governor?.sample(now)
       enhancements.update(now)
@@ -1198,11 +1199,16 @@ const HallwayScene = memo(function HallwayScene({ profile, onProjectSelect, onSc
     }
 
     const wakeRender = () => {
-      if (isInView && !document.hidden && !framePending) {
+      if (isInView && !paused && !document.hidden && !framePending) {
         framePending = true
         animationFrame = window.requestAnimationFrame(render)
       }
     }
+    const setPaused = value => {
+      paused = Boolean(value)
+      if (paused) { window.cancelAnimationFrame(animationFrame); framePending = false } else wakeRender()
+    }
+    onSceneReadyRef.current?.({ focusProject: focusPoster, resetFocus, setPaused })
     const visibilityObserver = new IntersectionObserver(entries => {
       isInView = entries[0]?.isIntersecting ?? false
       if (isInView) {
