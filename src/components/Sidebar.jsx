@@ -2,7 +2,11 @@ import SocialLinks from './SocialLinks';
 import '../css/style.css';
 import image from '../assets/profile-pic.webp';
 
+const DARK_TEXT = { color: 'white' };
+const LIGHT_TEXT = { color: 'black' };
+
 const Sidebar = ({ activeSection, theme, onToggleTheme }) => {
+    const textStyle = theme === 'dark' ? DARK_TEXT : LIGHT_TEXT;
     return (
         <header>
             <div data-aos="fade-right" data-aos-duration="500" data-aos-once="true" className='aboutdiv'>
@@ -11,13 +15,14 @@ const Sidebar = ({ activeSection, theme, onToggleTheme }) => {
                         <img
                             src={image}
                             alt="M. Aaman Butt"
-                            loading="lazy"
+                            fetchPriority="high"
+                            decoding="async"
                             className="profile-pic rounded-circle"
                         />
                     </a>
                 </div>
-                <h1 style={theme === 'dark' ? { color: 'white' } : { color: 'black' }} >M. Aaman Butt</h1>
-                <h2 className="h6" style={theme === 'dark' ? { color: 'white' } : { color: 'black' }}>MERN Stack Developer</h2>
+                <h1 style={textStyle} >M. Aaman Butt</h1>
+                <h2 className="h6" style={textStyle}>MERN Stack Developer</h2>
                 <p className="tagline">
                     I build accessible, pixel-perfect digital experiences for the web.
                 </p>

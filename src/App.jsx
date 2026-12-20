@@ -13,6 +13,8 @@ import AOS from 'aos';
 
 
 
+const SECTION_IDS = ['about', 'resume', 'projectsection', 'graphicdesign'];
+
 const App = () => {
   const [activeSection, setActiveSection] = useState('about');
   const [theme, setTheme] = useState(() => {
@@ -43,11 +45,12 @@ const App = () => {
     }
     scheduleRefresh();
 
-    const handleScroll = () => {
-      const sections = ['about', 'resume', 'projectsection', 'graphicdesign'];
+    let scrollFrame = 0;
+    const updateActiveSection = () => {
+      scrollFrame = 0;
       let current = "";
 
-      sections.forEach((id) => {
+      SECTION_IDS.forEach((id) => {
         const section = document.getElementById(id);
         if (section) {
           const sectionTop = section.getBoundingClientRect().top + window.pageYOffset;
@@ -59,10 +62,14 @@ const App = () => {
       setActiveSection(current || 'about');
     };
 
-    window.addEventListener('scroll', handleScroll);
+    const handleScroll = () => {
+      if (!scrollFrame) scrollFrame = window.requestAnimationFrame(updateActiveSection);
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
 
     // Scroll to top after a short delay
-    setTimeout(() => {
+    const scrollTopTimer = setTimeout(() => {
       window.scrollTo(0, 0);
     }, 100);
 
@@ -71,6 +78,8 @@ const App = () => {
       window.removeEventListener('load', scheduleRefresh);
       document.removeEventListener('load', scheduleRefresh, true);
       clearTimeout(refreshTimer);
+      clearTimeout(scrollTopTimer);
+      if (scrollFrame) window.cancelAnimationFrame(scrollFrame);
       resizeObserver?.disconnect();
     };
   }, []);

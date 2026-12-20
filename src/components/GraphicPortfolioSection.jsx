@@ -20,21 +20,31 @@ function ScrollProgress({ rootRef }) {
     const bar = barRef.current
     if (!root || !bar) return undefined
     let frame = 0
-    const update = () => {
-      cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(() => {
-        const rect = root.getBoundingClientRect()
-        const range = rect.height - window.innerHeight
-        const progress = range > 0 ? Math.min(1, Math.max(0, -rect.top / range)) : 0
+    let lastProgress = null
+    let lastActive = null
+    const render = () => {
+      frame = 0
+      const rect = root.getBoundingClientRect()
+      const range = rect.height - window.innerHeight
+      const progress = range > 0 ? Math.min(1, Math.max(0, -rect.top / range)) : 0
+      if (progress !== lastProgress) {
         bar.style.transform = `scaleX(${progress})`
-        bar.classList.toggle('is-active', rect.top <= 0 && rect.bottom > 0)
-      })
+        lastProgress = progress
+      }
+      const active = rect.top <= 0 && rect.bottom > 0
+      if (active !== lastActive) {
+        bar.classList.toggle('is-active', active)
+        lastActive = active
+      }
+    }
+    const update = () => {
+      if (!frame) frame = requestAnimationFrame(render)
     }
     update()
     window.addEventListener('scroll', update, { passive: true })
     window.addEventListener('resize', update, { passive: true })
     return () => {
-      cancelAnimationFrame(frame)
+      if (frame) cancelAnimationFrame(frame)
       window.removeEventListener('scroll', update)
       window.removeEventListener('resize', update)
     }

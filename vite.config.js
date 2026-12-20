@@ -1,5 +1,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import viteCompression from 'vite-plugin-compression'
+import { visualizer } from 'rollup-plugin-visualizer'
 
 // Integration layer only: scopes each portfolio's global CSS to its own wrapper so the two
 // sites cannot restyle each other. No source line of either portfolio is changed.
@@ -42,8 +44,35 @@ const scopeCss = () => ({
 })
 scopeCss.postcss = true
 
+// Split heavy third-party libraries into their own long-cacheable chunks.
+const manualChunks = (id) => {
+  if (!id.includes('node_modules')) return undefined
+  if (id.includes('/three/')) return 'vendor-three'
+  if (id.includes('/gsap/')) return 'vendor-gsap'
+  if (id.includes('/react/') || id.includes('/react-dom/') || id.includes('/scheduler/')) return 'vendor-react'
+  return 'vendor'
+}
+
+// Build-only extras. Compression writes .gz/.br copies next to the built files (hosts that
+// compress automatically simply ignore them); the analyzer runs only with ANALYZE=1.
+const buildPlugins = [
+  viteCompression({ algorithm: 'gzip', ext: '.gz', threshold: 1024, deleteOriginFile: false }),
+  viteCompression({ algorithm: 'brotliCompress', ext: '.br', threshold: 1024, deleteOriginFile: false }),
+]
+if (process.env.ANALYZE) {
+  buildPlugins.push(visualizer({ filename: 'dist/stats.html', gzipSize: true, brotliSize: true }))
+}
+
 // https://vite.dev/config/
-export default defineConfig({
-  plugins: [react()],
+export default defineConfig(({ command }) => ({
+  plugins: [react(), ...(command === 'build' ? buildPlugins : [])],
   css: { postcss: { plugins: [scopeCss()] } },
-})
+  build: {
+    cssCodeSplit: true,
+    sourcemap: false,
+    chunkSizeWarningLimit: 800,
+    rollupOptions: {
+      output: { manualChunks },
+    },
+  },
+}))
